@@ -1,0 +1,258 @@
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <link href="https://fonts.googleapis.com/css?family=Poppins:400,600,800" rel="stylesheet" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="css/main.css" rel="stylesheet" />
+    <style>
+      .upload-panel {
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 20px;
+      }
+
+      .upload-panel h2 {
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin: 0 0 20px 0;
+        opacity: 0.7;
+      }
+
+      .upload-actions {
+        display: flex;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .upload-drop-zone {
+        flex: 1;
+        border: 2px dashed rgba(255,255,255,0.25);
+        border-radius: 12px;
+        padding: 30px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+      }
+
+      .upload-drop-zone:hover {
+        border-color: #f1e313;
+        background: rgba(241, 227, 19, 0.05);
+      }
+
+      .upload-drop-zone i {
+        font-size: 32px;
+        color: rgba(255,255,255,0.4);
+      }
+
+      .upload-drop-zone span {
+        color: rgba(255,255,255,0.55);
+        font-size: 13px;
+        text-align: center;
+        line-height: 1.5;
+      }
+
+      .upload-drop-zone strong {
+        color: #f1e313;
+        font-size: 14px;
+      }
+
+      .upload-divider {
+        display: flex;
+        align-items: center;
+        color: rgba(255,255,255,0.3);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f1e313;
+        color: #000;
+        border: none;
+        border-radius: 50px;
+        padding: 13px 28px;
+        font-size: 14px;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+        white-space: nowrap;
+      }
+
+      .btn-action:hover {
+        background: #ffe80a;
+        transform: translateY(-1px);
+      }
+
+      .btn-action:active {
+        transform: translateY(0);
+      }
+
+      .btn-action.secondary {
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.2);
+      }
+
+      .btn-action.secondary:hover {
+        background: rgba(255,255,255,0.18);
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        justify-content: flex-end;
+      }
+
+      .results-panel {
+        background: rgba(0, 0, 0, 0.7);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        padding: 32px;
+        min-height: 340px;
+      }
+
+      .results-panel h2 {
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin: 0 0 24px 0;
+        opacity: 0.7;
+      }
+
+      .results-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 220px;
+        gap: 14px;
+        color: rgba(255,255,255,0.2);
+      }
+
+      .results-empty i {
+        font-size: 48px;
+      }
+
+      .results-empty p {
+        font-size: 14px;
+        margin: 0;
+      }
+
+      .detection-section {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 16px 20px;
+      }
+
+      .detection-label {
+        color: rgba(255,255,255,0.5);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      .detection-value {
+        color: #f1e313;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .clothing-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .clothing-list li {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(241,227,19,0.08);
+        border: 1px solid rgba(241,227,19,0.2);
+        border-radius: 8px;
+        padding: 10px 14px;
+      }
+
+      .clothing-list li i {
+        color: #f1e313;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="s005">
+      <form>
+        <fieldset>
+          <legend>WHAT ARE YOU LOOKING FOR?</legend>
+          <div class="inner-form">
+
+            <!-- Upload Panel -->
+            <div class="upload-panel">
+              <h2><i class="fa fa-camera" style="margin-right:8px"></i>Upload Your Image</h2>
+              <div class="upload-drop-zone" onclick="document.getElementById('fileInput').click()">
+                <i class="fa fa-cloud-upload"></i>
+                <span> click to browse from your device<br/>Supports JPG, PNG, WEBP</span>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" style="display:none" />
+              <div class="btn-row">
+                <button class="btn-action secondary" type="button">
+                  <i class="fa fa-folder-open"></i> Browse Files
+                </button>
+                <button class="btn-action" type="button">
+                  <i class="fa fa-upload"></i> Upload Image
+                </button>
+              </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="results-panel">
+              <h2><i class="fa fa-magic" style="margin-right:8px"></i>Detection Results</h2>
+
+              <!-- Gender Detection -->
+              <div class="detection-section">
+                <div class="detection-label"><i class="fa fa-user" style="margin-right:8px"></i>Gender Detected</div>
+                <div class="detection-value">Women</div>
+              </div>
+
+              <!-- Clothing Items -->
+              <div class="detection-section" style="margin-top:20px">
+                <div class="detection-label"><i class="fa fa-tag" style="margin-right:8px"></i>Clothing Items Detected</div>
+                <ul class="clothing-list">
+                  <li><i class="fa fa-check-circle"></i> T-Shirt</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </body>
+</html>

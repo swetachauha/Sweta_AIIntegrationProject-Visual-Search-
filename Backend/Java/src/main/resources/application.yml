@@ -1,0 +1,64 @@
+# application.yml — Spring Boot configuration
+# Controls database connection, JPA behavior, Liquibase, and server settings
+
+server:
+  port: 8080  # Port this Java service listens on (Python calls this)
+
+spring:
+
+  datasource:
+    # MySQL connection — update host/port/dbname for your environment
+    url: jdbc:mysql://localhost:3306/fashion_catalog?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root     # Read from env var, fallback to 'root'
+    password: MySQLAheHe2!   # Read from env var, fallback to 'password'
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+    # HikariCP connection pool — Java's fastest JDBC pool, much better than Python's SQLAlchemy
+    hikari:
+      maximum-pool-size: 20       # Max simultaneous DB connections
+      minimum-idle: 5             # Keep 5 connections warm at all times
+      connection-timeout: 30000   # 30 seconds before giving up on acquiring a connection
+      idle-timeout: 600000        # Drop idle connections after 10 minutes
+
+  jpa:
+    # Hibernate dialect for MySQL 8
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+
+    hibernate:
+      # IMPORTANT: Use 'validate' in production — Liquibase manages schema, not Hibernate
+      # Use 'none' once Liquibase has created all tables
+      ddl-auto: validate
+
+    # Log SQL in development for debugging — set to false in production
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  liquibase:
+    # Liquibase will run all pending changesets from this master file on startup
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    enabled: true   # Set to false to disable auto-migration (not recommended)
+
+  web:
+    resources:
+      # classpath:/static/ → serves images baked into the JAR (local dev)
+      # file:./images/     → serves images from the Docker volume at /app/images/ (Docker)
+      # Both paths are checked, so the same image_url works in both environments
+      static-locations: classpath:/static/, file:./images/, file:./static/
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+catalog:
+  images:
+    upload-dir: images/products   # Relative to working directory; override via env var
+
+logging:
+  level:
+    com.fashionsearch: DEBUG          # Verbose logging for our own code
+    org.springframework.web: INFO
+    liquibase: INFO

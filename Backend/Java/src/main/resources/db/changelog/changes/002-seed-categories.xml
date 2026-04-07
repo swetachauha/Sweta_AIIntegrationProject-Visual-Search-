@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    002-seed-categories.xml — Seeds initial category and brand reference data
+
+    Why seed data in Liquibase?
+      Reference data (categories, brands) should be version-controlled alongside schema.
+      This ensures all environments (dev, staging, prod) start with the same data.
+      Liquibase only inserts these once — the DATABASECHANGELOG table prevents re-runs.
+
+    Author: fashion-search-team
+    Date:   2026-03-13
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- ══════════════════════════════════════════════════════════
+         CHANGESET 1: Seed fashion categories
+         These must match the category names Claude Vision will return in API 1
+         e.g. Claude returns "watch" → ProductRepository filters by category.name = "watch"
+         ══════════════════════════════════════════════════════════ -->
+    <changeSet id="002-seed-categories" author="fashion-search-team">
+        <insert tableName="category">
+            <column name="name" value="watch"/>
+            <column name="display_name" value="Wrist Watch"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="shoes"/>
+            <column name="display_name" value="Footwear"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="shirt"/>
+            <column name="display_name" value="Shirt / Top"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="handbag"/>
+            <column name="display_name" value="Handbag / Purse"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="sunglasses"/>
+            <column name="display_name" value="Sunglasses"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="belt"/>
+            <column name="display_name" value="Belt"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="hat"/>
+            <column name="display_name" value="Hat / Cap"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="jacket"/>
+            <column name="display_name" value="Jacket / Coat"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="pants"/>
+            <column name="display_name" value="Trousers / Pants"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name" value="necklace"/>
+            <column name="display_name" value="Necklace / Pendant"/>
+        </insert>
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════
+         CHANGESET 2: Seed sample brands
+         ══════════════════════════════════════════════════════════ -->
+    <changeSet id="002-seed-brands" author="fashion-search-team">
+        <insert tableName="brand">
+            <column name="name" value="Rolex"/>
+            <column name="country_of_origin" value="Switzerland"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Nike"/>
+            <column name="country_of_origin" value="USA"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Zara"/>
+            <column name="country_of_origin" value="Spain"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Gucci"/>
+            <column name="country_of_origin" value="Italy"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="H&amp;M"/>
+            <column name="country_of_origin" value="Sweden"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Casio"/>
+            <column name="country_of_origin" value="Japan"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Adidas"/>
+            <column name="country_of_origin" value="Germany"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

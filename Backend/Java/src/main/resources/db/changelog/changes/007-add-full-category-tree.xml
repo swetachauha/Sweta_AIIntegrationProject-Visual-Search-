@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    007-add-full-category-tree.xml
+    ════════════════════════════════════════════════════════════════════════
+
+    WHAT THIS FILE DOES:
+    ────────────────────
+    Restructures the category tree from a flat 6-root model to a proper
+    3-level hierarchy:
+
+      Level 0 (roots)  : Men | Women | Kids
+      Level 1 (types)  : Clothing | Footwear | Accessories  ← child of each gender
+      Level 2 (leaves) : Shirt, Pant, TShirt, Watch, Belt, Hat, Pumps ...
+
+    The full tree after this changeset:
+
+      Men (level=0)
+        ├── Clothing     (name=men_clothing,     level=1)
+        │     ├── T-Shirt  (name=men_tshirt,     level=2)
+        │     ├── Shirt    (name=men_shirt,       level=2)
+        │     └── Pant     (name=men_pant,        level=2)
+        ├── Footwear     (name=men_footwear,      level=1)
+        │     └── Sneakers (name=men_sneakers,    level=2)
+        └── Accessories  (name=men_accessories,   level=1)
+              ├── Watch    (name=men_watch,        level=2)
+              ├── Belt     (name=men_belt,         level=2)
+              └── Hat      (name=men_hat,          level=2)
+
+      Women (level=0)
+        ├── Clothing     (name=women_clothing,    level=1)
+        │     ├── T-Shirt  (name=women_tshirt,   level=2)
+        │     ├── Shirt    (name=women_shirt,     level=2)
+        │     └── Pant     (name=women_pant,      level=2)
+        ├── Footwear     (name=women_footwear,    level=1)
+        │     └── Pumps    (name=women_pumps,     level=2)
+        └── Accessories  (name=women_accessories, level=1)
+              ├── Watch    (name=women_watch,      level=2)
+              ├── Belt     (name=women_belt,       level=2)
+              └── Hat      (name=women_hat,        level=2)
+
+      Kids (level=0)
+        ├── Clothing     (name=kids_clothing,     level=1)
+        ├── Footwear     (name=kids_footwear,     level=1)
+        └── Accessories  (name=kids_accessories,  level=1)
+
+    MYSQL NOTE — Error 1093 fix:
+      MySQL does not allow a subquery to reference the same table that is
+      being modified (INSERT/UPDATE target).  The workaround is to wrap the
+      lookup in a derived-table alias so MySQL sees it as a separate relation:
+
+        ✗ (SELECT id FROM category WHERE name='women')
+        ✓ (SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women')
+
+      Every valueComputed that reads category.id uses this pattern.
+
+    ════════════════════════════════════════════════════════════════════════
+    Author: fashion-search-team
+    Date:   2026-03-17
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 1 — Add Level-1 gender-specific type categories
+         Each gender root gets three type children: Clothing, Footwear, Accessories.
+         Derived-table alias avoids MySQL error 1093.
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="007-add-type-categories" author="fashion-search-team">
+
+        <!-- ── Under WOMEN ────────────────────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="women_clothing"/>
+            <column name="display_name" value="Clothing"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="women_footwear"/>
+            <column name="display_name" value="Footwear"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="women_accessories"/>
+            <column name="display_name" value="Accessories"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="3"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women')"/>
+        </insert>
+
+        <!-- ── Under MEN ──────────────────────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="men_clothing"/>
+            <column name="display_name" value="Clothing"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="men_footwear"/>
+            <column name="display_name" value="Footwear"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="men_accessories"/>
+            <column name="display_name" value="Accessories"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="3"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men')"/>
+        </insert>
+
+        <!-- ── Under KIDS ─────────────────────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="kids_clothing"/>
+            <column name="display_name" value="Clothing"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='kids')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="kids_footwear"/>
+            <column name="display_name" value="Footwear"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='kids')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="kids_accessories"/>
+            <column name="display_name" value="Accessories"/>
+            <column name="level"        valueNumeric="1"/>
+            <column name="sort_order"   valueNumeric="3"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='kids')"/>
+        </insert>
+
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 2 — Add Level-2 leaf categories
+         Specific item types within each gender+type node.
+         Names are gender-prefixed to satisfy the UNIQUE constraint on name.
+         display_name is the human-friendly label shown in the UI.
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="007-add-leaf-categories" author="fashion-search-team">
+
+        <!-- ── Women / Clothing leaves ────────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="women_tshirt"/>
+            <column name="display_name" value="T-Shirt"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_clothing')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="women_shirt"/>
+            <column name="display_name" value="Shirt"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_clothing')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="women_pant"/>
+            <column name="display_name" value="Pant"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="3"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_clothing')"/>
+        </insert>
+
+        <!-- ── Women / Footwear leaves ────────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="women_pumps"/>
+            <column name="display_name" value="Pumps"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_footwear')"/>
+        </insert>
+
+        <!-- ── Women / Accessories leaves ─────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="women_watch"/>
+            <column name="display_name" value="Watch"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_accessories')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="women_belt"/>
+            <column name="display_name" value="Belt"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_accessories')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="women_hat"/>
+            <column name="display_name" value="Hat"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="3"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_accessories')"/>
+        </insert>
+
+        <!-- ── Men / Clothing leaves ──────────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="men_tshirt"/>
+            <column name="display_name" value="T-Shirt"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_clothing')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="men_shirt"/>
+            <column name="display_name" value="Shirt"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_clothing')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="men_pant"/>
+            <column name="display_name" value="Pant"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="3"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_clothing')"/>
+        </insert>
+
+        <!-- ── Men / Footwear leaves ──────────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="men_sneakers"/>
+            <column name="display_name" value="Sneakers"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_footwear')"/>
+        </insert>
+
+        <!-- ── Men / Accessories leaves ───────────────────────────────────── -->
+        <insert tableName="category">
+            <column name="name"         value="men_watch"/>
+            <column name="display_name" value="Watch"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_accessories')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="men_belt"/>
+            <column name="display_name" value="Belt"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_accessories')"/>
+        </insert>
+        <insert tableName="category">
+            <column name="name"         value="men_hat"/>
+            <column name="display_name" value="Hat"/>
+            <column name="level"        valueNumeric="2"/>
+            <column name="sort_order"   valueNumeric="3"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_accessories')"/>
+        </insert>
+
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 3 — Update existing products to point to new leaf categories
+         Products previously referenced flat root categories (clothing/footwear/accessories).
+         Now they point to the most-specific leaf node in the new tree.
+         Derived-table alias avoids MySQL error 1093 on self-referencing UPDATE.
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="007-update-product-categories" author="fashion-search-team">
+
+        <!-- PROD-001: Rolex Submariner → men_watch -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_watch')"/>
+            <where>product_code = 'PROD-001'</where>
+        </update>
+
+        <!-- PROD-002: Casio G-Shock → men_watch -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_watch')"/>
+            <where>product_code = 'PROD-002'</where>
+        </update>
+
+        <!-- PROD-003: Gucci GG Marmont Bag → women_accessories (no bag leaf yet) -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_accessories')"/>
+            <where>product_code = 'PROD-003'</where>
+        </update>
+
+        <!-- PROD-004: Nike Air Max 270 → men_sneakers -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_sneakers')"/>
+            <where>product_code = 'PROD-004'</where>
+        </update>
+
+        <!-- PROD-005: Adidas Ultraboost 23 → men_sneakers -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_sneakers')"/>
+            <where>product_code = 'PROD-005'</where>
+        </update>
+
+        <!-- PROD-006: Zara Slim-Fit Oxford Shirt → men_shirt -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_shirt')"/>
+            <where>product_code = 'PROD-006'</where>
+        </update>
+
+        <!-- PROD-007: H&M Basic Crewneck T-Shirt → men_tshirt -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_tshirt')"/>
+            <where>product_code = 'PROD-007'</where>
+        </update>
+
+        <!-- PROD-008: Nike Tech Fleece Hoodie → men_clothing (no hoodie leaf yet) -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_clothing')"/>
+            <where>product_code = 'PROD-008'</where>
+        </update>
+
+        <!-- PROD-009: Gucci GG Track Jacket → men_clothing (no jacket leaf yet) -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_clothing')"/>
+            <where>product_code = 'PROD-009'</where>
+        </update>
+
+        <!-- PROD-010: Adidas Tiro 23 Training Pants → men_pant -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_pant')"/>
+            <where>product_code = 'PROD-010'</where>
+        </update>
+
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 4 — Move any remaining products from old categories to safe intermediate categories
+         This ensures no FK constraint violations when deleting the old categories.
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="007-migrate-remaining-products" author="fashion-search-team">
+
+        <!-- Move any products still pointing to 'accessories' to 'women_accessories' -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_accessories')"/>
+            <where>category_id IN (SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='accessories')</where>
+        </update>
+
+        <!-- Move any products still pointing to 'clothing' to 'men_clothing' -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_clothing')"/>
+            <where>category_id IN (SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='clothing')</where>
+        </update>
+
+        <!-- Move any products still pointing to 'footwear' to 'men_sneakers' (most common) -->
+        <update tableName="product">
+            <column name="category_id"
+                    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_sneakers')"/>
+            <where>category_id IN (SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='footwear')</where>
+        </update>
+
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 5 — Remove old flat root categories
+         The old root "clothing", "footwear", "accessories" are now replaced by
+         gender-specific children of Men/Women/Kids.
+         All products have been migrated in changesets 3 and 4, so FK constraints are safe to drop.
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="007-remove-old-flat-roots" author="fashion-search-team">
+        <delete tableName="category">
+            <where>name IN ('clothing', 'footwear', 'accessories')</where>
+        </delete>
+    </changeSet>
+
+</databaseChangeLog>

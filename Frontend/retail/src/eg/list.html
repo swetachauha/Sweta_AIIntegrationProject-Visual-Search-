@@ -1,0 +1,223 @@
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <link href="https://fonts.googleapis.com/css?family=Poppins:400,600,800" rel="stylesheet" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="css/main.css" rel="stylesheet" />
+    <style>
+      .browse-panel {
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 16px;
+        padding: 32px;
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .browse-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .browse-panel-header h2 {
+        color: #f1e313;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .badge-count {
+        background: rgba(241, 227, 19, 0.15);
+        color: #f1e313;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(241, 227, 19, 0.3);
+      }
+
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+
+      .product-card {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform 0.2s, border-color 0.2s, background 0.2s;
+        cursor: pointer;
+      }
+
+      .product-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(241, 227, 19, 0.4);
+        background: rgba(255,255,255,0.08);
+      }
+
+      .product-card .img-wrap {
+        width: 100%;
+        aspect-ratio: 1;
+        overflow: hidden;
+        background: rgba(0,0,0,0.3);
+      }
+
+      .product-card .img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s;
+      }
+
+      .product-card:hover .img-wrap img {
+        transform: scale(1.05);
+      }
+
+      .product-card .card-body {
+        padding: 12px 14px 14px;
+      }
+
+      .product-card .card-body h4 {
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0 0 6px 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .product-card .card-body .price {
+        color: #f1e313;
+        font-size: 14px;
+        font-weight: 700;
+        margin: 26px 0 4px 0;
+      }
+
+      .product-card .card-body .instock {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #4caf7d;
+        font-size: 11px;
+        font-weight: 600;
+        margin: 18px 0;
+      }
+
+      .product-card .card-body .instock::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4caf7d;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="s005">
+      <form>
+        <fieldset>
+          <legend>WHAT ARE YOU LOOKING FOR?</legend>
+          <div class="inner-form">
+
+            <div class="browse-panel">
+              <div class="browse-panel-header">
+                <h2><i class="fa fa-th-large" style="margin-right:8px"></i>T-Shirts</h2>
+                <span class="badge-count">8 items</span>
+              </div>
+
+              <div class="product-grid">
+
+                <div class="product-card">
+                  <div class="img-wrap"><img src="images/prod1.jpg" alt="Tailored Jeans"></div>
+                  <div class="card-body">
+                    <h4>Tailored Jeans</h4>
+                    <p class="price">$19.99</p>
+                    <p class="instock">In Stock</p>
+                  </div>
+                </div>
+
+                <div class="product-card">
+                  <div class="img-wrap"><img src="images/prod1.jpg" alt="Tailored Jeans"></div>
+                  <div class="card-body">
+                    <h4>Tailored Jeans</h4>
+                    <p class="price">$19.99</p>
+                    <p class="instock">In Stock</p>
+                  </div>
+                </div>
+
+                <div class="product-card">
+                  <div class="img-wrap"><img src="images/prod1.jpg" alt="Tailored Jeans"></div>
+                  <div class="card-body">
+                    <h4>Tailored Jeans</h4>
+                    <p class="price">$19.99</p>
+                    <p class="instock">In Stock</p>
+                  </div>
+                </div>
+
+                <div class="product-card">
+                  <div class="img-wrap"><img src="images/prod1.jpg" alt="Tailored Jeans"></div>
+                  <div class="card-body">
+                    <h4>Tailored Jeans</h4>
+                    <p class="price">$19.99</p>
+                    <p class="instock">In Stock</p>
+                  </div>
+                </div>
+
+                <div class="product-card">
+                  <div class="img-wrap"><img src="images/prod1.jpg" alt="Tailored Jeans"></div>
+                  <div class="card-body">
+                    <h4>Tailored Jeans</h4>
+                    <p class="price">$19.99</p>
+                    <p class="instock">In Stock</p>
+                  </div>
+                </div>
+
+                <div class="product-card">
+                  <div class="img-wrap"><img src="images/prod1.jpg" alt="Tailored Jeans"></div>
+                  <div class="card-body">
+                    <h4>Tailored Jeans</h4>
+                    <p class="price">$19.99</p>
+                    <p class="instock">In Stock</p>
+                  </div>
+                </div>
+
+                <div class="product-card">
+                  <div class="img-wrap"><img src="images/prod1.jpg" alt="Tailored Jeans"></div>
+                  <div class="card-body">
+                    <h4>Tailored Jeans</h4>
+                    <p class="price">$19.99</p>
+                    <p class="instock">In Stock</p>
+                  </div>
+                </div>
+
+                <div class="product-card">
+                  <div class="img-wrap"><img src="images/prod1.jpg" alt="Tailored Jeans"></div>
+                  <div class="card-body">
+                    <h4>Tailored Jeans</h4>
+                    <p class="price">$19.99</p>
+                    <p class="instock">In Stock</p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </body>
+</html>

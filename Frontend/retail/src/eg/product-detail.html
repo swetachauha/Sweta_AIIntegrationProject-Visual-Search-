@@ -1,0 +1,408 @@
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,600,700,800" rel="stylesheet" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="css/main.css" rel="stylesheet" />
+    <style>
+      .detail-card {
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 20px;
+        overflow: hidden;
+        display: flex;
+        gap: 0;
+        width: 100%;
+        max-width: 860px;
+        margin: 0 auto;
+      }
+
+      /* Left — image pane */
+      .detail-img-pane {
+        flex: 0 0 380px;
+        position: relative;
+        background: rgba(255,255,255,0.04);
+      }
+
+      .detail-img-pane img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .detail-img-pane .badge-new {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        background: #f1e313;
+        color: #000;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 4px 12px;
+        border-radius: 20px;
+      }
+
+      .detail-img-pane .btn-wishlist {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(0,0,0,0.5);
+        border: 1px solid rgba(255,255,255,0.15);
+        color: rgba(255,255,255,0.6);
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+      }
+
+      .detail-img-pane .btn-wishlist:hover {
+        background: rgba(241, 227, 19, 0.2);
+        color: #f1e313;
+      }
+
+      /* Right — info pane */
+      .detail-info-pane {
+        flex: 1;
+        padding: 36px 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .detail-info-top {
+        flex: 1;
+      }
+
+      .detail-category {
+        color: rgba(241, 227, 19, 0.8);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin: 0 0 10px 0;
+      }
+
+      .detail-title {
+        color: #fff;
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+        line-height: 1.25;
+      }
+
+      .detail-subtitle {
+        color: rgba(255,255,255,0.4);
+        font-size: 13px;
+        margin: 0 0 18px 0;
+        font-weight: 400;
+      }
+
+      .detail-rating {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .detail-rating .stars {
+        color: #f1e313;
+        font-size: 13px;
+        letter-spacing: 1px;
+      }
+
+      .detail-rating .rating-count {
+        color: rgba(255,255,255,0.35);
+        font-size: 12px;
+      }
+
+      .detail-divider {
+        height: 1px;
+        background: rgba(255,255,255,0.08);
+        margin: 0 0 20px 0;
+      }
+
+      .detail-price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .detail-price {
+        color: #f1e313;
+        font-size: 30px;
+        font-weight: 800;
+      }
+
+      .detail-price-original {
+        color: rgba(255,255,255,0.3);
+        font-size: 16px;
+        text-decoration: line-through;
+      }
+
+      .detail-discount-badge {
+        background: rgba(76, 175, 125, 0.2);
+        color: #4caf7d;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 20px;
+        border: 1px solid rgba(76,175,125,0.3);
+      }
+
+      .detail-section-label {
+        color: rgba(255,255,255,0.45);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin: 0 0 10px 0;
+      }
+
+      /* Size selector */
+      .size-options {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+      }
+
+      .size-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.18);
+        background: transparent;
+        color: rgba(255,255,255,0.7);
+        font-size: 13px;
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .size-btn:hover,
+      .size-btn.active {
+        background: #f1e313;
+        border-color: #f1e313;
+        color: #000;
+      }
+
+      /* Color selector */
+      .color-options {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      .color-dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: border-color 0.15s, transform 0.15s;
+      }
+
+      .color-dot:hover,
+      .color-dot.active {
+        border-color: #f1e313;
+        transform: scale(1.15);
+      }
+
+      /* CTA buttons */
+      .detail-cta {
+        display: flex;
+        gap: 12px;
+      }
+
+      .btn-cart {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #f1e313;
+        color: #000;
+        border: none;
+        border-radius: 50px;
+        padding: 14px 20px;
+        font-size: 14px;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+      }
+
+      .btn-cart:hover {
+        background: #ffe80a;
+        transform: translateY(-1px);
+      }
+
+      .btn-buy {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: transparent;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.25);
+        border-radius: 50px;
+        padding: 14px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s;
+      }
+
+      .btn-buy:hover {
+        background: rgba(255,255,255,0.08);
+        border-color: rgba(255,255,255,0.4);
+      }
+
+      /* Stock indicator */
+      .stock-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #4caf7d;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 22px;
+      }
+
+      .stock-indicator::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #4caf7d;
+        box-shadow: 0 0 6px #4caf7d;
+      }
+
+      /* Back link */
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: rgba(255,255,255,0.45);
+        font-size: 12px;
+        text-decoration: none;
+        margin-bottom: 32px;
+        transition: color 0.2s;
+        cursor: pointer;
+      }
+
+      .back-link:hover { color: #f1e313; }
+    </style>
+  </head>
+  <body>
+    <div class="s005">
+      <form>
+        <fieldset>
+          <legend>WHAT ARE YOU LOOKING FOR?</legend>
+          <div class="inner-form">
+
+            <a class="back-link" href="list.html">
+              <i class="fa fa-arrow-left"></i> Back to results
+            </a>
+
+            <div class="detail-card">
+
+              <!-- Image -->
+              <div class="detail-img-pane">
+                <img src="images/prod1.jpg" alt="Tailored Jeans" />
+                <span class="badge-new">New</span>
+                <button class="btn-wishlist" type="button"><i class="fa fa-heart-o"></i></button>
+              </div>
+
+              <!-- Info -->
+              <div class="detail-info-pane">
+                <div class="detail-info-top">
+
+                  <p class="detail-category">Men's Fashion &nbsp;/&nbsp; Bottoms</p>
+                  <h1 class="detail-title">Tailored Jeans</h1>
+                  <p class="detail-subtitle">Slim-fit stretch denim with premium finish</p>
+
+                  <div class="detail-rating">
+                    <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span>
+                    <span class="rating-count">(128 reviews)</span>
+                  </div>
+
+                  <div class="detail-divider"></div>
+
+                  <div class="detail-price-row">
+                    <span class="detail-price">$19.99</span>
+                    <span class="detail-price-original">$34.99</span>
+                    <span class="detail-discount-badge">43% OFF</span>
+                  </div>
+
+                  <p class="stock-indicator">In Stock — Ready to ship</p>
+
+                  <p class="detail-section-label">Size</p>
+                  <div class="size-options">
+                    <button class="size-btn" type="button">XS</button>
+                    <button class="size-btn" type="button">S</button>
+                    <button class="size-btn active" type="button">M</button>
+                    <button class="size-btn" type="button">L</button>
+                    <button class="size-btn" type="button">XL</button>
+                  </div>
+
+                  <p class="detail-section-label">Color</p>
+                  <div class="color-options">
+                    <span class="color-dot active" style="background:#1a1a2e;" title="Navy"></span>
+                    <span class="color-dot" style="background:#3d2b1f;" title="Brown"></span>
+                    <span class="color-dot" style="background:#4a4a4a;" title="Charcoal"></span>
+                    <span class="color-dot" style="background:#c8b89a;" title="Beige"></span>
+                  </div>
+
+                </div>
+
+                <div class="detail-cta">
+                  <button class="btn-cart" type="button">
+                    <i class="fa fa-shopping-bag"></i> Add to Cart
+                  </button>
+                  <button class="btn-buy" type="button">
+                    <i class="fa fa-bolt"></i> Buy Now
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <script>
+      // Size selection toggle
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+      // Color selection toggle
+      document.querySelectorAll('.color-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+          dot.classList.add('active');
+        });
+      });
+    </script>
+  </body>
+</html>

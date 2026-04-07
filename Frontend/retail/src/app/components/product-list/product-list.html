@@ -1,0 +1,45 @@
+<!-- Full-screen Search Loader Overlay -->
+<div class="ai-loader-overlay" *ngIf="isLoading">
+  <div class="ai-loader-box">
+    <div class="ai-spinner-ring"></div>
+    <div class="ai-pulse-dots">
+      <span></span><span></span><span></span>
+    </div>
+    
+  </div>
+</div>
+
+<div class="s005">
+  <form>
+    <fieldset>
+      <legend>WHAT ARE YOU LOOKING FOR?</legend>
+      <div class="inner-form">
+        <a (click)="goBack()" class="back-home-btn">
+          <i class="fa fa-arrow-left"></i> Back to Home
+        </a>
+        <div class="browse-panel" *ngIf = "SearchedProducts && SearchedProducts.searched_item && SearchedProducts.matches && SearchedProducts.matches.length > 0">
+          <div class="browse-panel-header">
+            <h2><i class="fa fa-th-large" style="margin-right:8px"></i>{{ SearchedProducts.searched_item }}</h2>
+            <span class="badge-count">{{ SearchedProducts?.matches?.length }} items</span>
+          </div>
+
+          <div class="product-grid">
+            <div class="product-card" *ngFor="let product of SearchedProducts.matches" (click)="goToDetail(product)">
+              <div class="img-wrap">
+                <img [src]="product.image_url" [alt]="product.name" />
+              </div>
+              <div class="card-body">
+                <h4>{{ product.name }}</h4>
+                <p class="brand">{{ product.brand }}</p>
+                <p class="price">{{ product.price | currency }}</p>
+                <p class="instock" *ngIf="product.in_stock">In Stock</p>
+                <p class="outofstock" *ngIf="!product.in_stock">Out of Stock</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </fieldset>
+  </form>
+</div>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    db.changelog-master.xml — Liquibase master changelog file
+
+    What is Liquibase?
+      Liquibase tracks and applies database schema changes (DDL) in a controlled, versioned way.
+      Each change is a "changeset" — a unique, trackable unit of schema evolution.
+      On startup, Liquibase checks which changesets have already run (tracked in DATABASECHANGELOG table)
+      and applies only the new ones. This ensures all environments (dev, staging, prod) have identical schemas.
+
+    How to add a new schema change:
+      1. Create a new file in db/changelog/changes/ (e.g. 002-add-color-column.xml)
+      2. Add an <include> entry here pointing to that file
+      3. Liquibase will apply it on next application startup
+
+    Order matters — changesets are applied in the order they appear here.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- Initial schema: creates core tables (products, categories, brands) -->
+    <include file="db/changelog/changes/001-create-core-tables.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Seed data: insert initial product categories and sample products -->
+    <include file="db/changelog/changes/002-seed-categories.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Adds parent_id + level columns to category table (enables category tree).
+         Replaces old flat categories with: Men | Women | Kids | Clothing | Footwear | Accessories -->
+    <include file="db/changelog/changes/003-add-category-parent-reseed.xml"
+             relativeToChangelogFile="false"/>
+
+    <!--
+        ════════════════════════════════════════════════════════════════════
+        HOW TO ADD FUTURE CATEGORY TREE LEVELS — follow this pattern:
+        ════════════════════════════════════════════════════════════════════
+        To add sub-categories (e.g. T-Shirts under Clothing, Watches under Accessories):
+
+          1. Create file: db/changelog/changes/004-add-subcategories.xml
+          2. Add an <include> entry below pointing to that file
+          3. In that file use parent_id to link child → parent:
+
+             <insert tableName="category">
+                 <column name="name"         value="watches"/>
+                 <column name="display_name" value="Watches"/>
+                 <column name="level"        valueNumeric="1"/>
+                 <column name="parent_id"    valueComputed="(SELECT id FROM category WHERE name='accessories')"/>
+             </insert>
+
+        Each new level of depth = increment the level value (0=root, 1=sub, 2=sub-sub)
+        Products should always point to the LEAF (most specific) category.
+
+        Example future includes:
+        <include file="db/changelog/changes/004-add-subcategories.xml"
+                 relativeToChangelogFile="false"/>
+        <include file="db/changelog/changes/005-add-deep-subcategories.xml"
+                 relativeToChangelogFile="false"/>
+    -->
+
+    <!-- Fix Hibernate schema validation: MySQL BOOLEAN can be reported as TINYINT, while Hibernate expects BIT -->
+    <include file="db/changelog/changes/004-alter-product-instock-bit.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Seed sample products across accessories, footwear, and clothing categories -->
+    <include file="db/changelog/changes/005-seed-products.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Update product image_url to local static paths served by Spring Boot -->
+    <include file="db/changelog/changes/006-update-product-image-urls.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Restructure category tree: Men/Women/Kids → Clothing/Footwear/Accessories → leaf items.
+         Adds gender-specific type nodes (men_clothing, women_clothing etc.) and leaf categories
+         (men_shirt, women_watch, etc.). Updates product references and removes old flat roots. -->
+    <include file="db/changelog/changes/007-add-full-category-tree.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Dedicated mapping table: product_id, category_id, brand_id.
+         Populated from existing product rows on first run. -->
+    <include file="db/changelog/changes/009-create-product-catalog-mapping.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Seed products for catalog images added to static/images/products/:
+         belts, hats, kids, pumps, pants, shirts, t-shirts, jackets, women's dresses/blazers -->
+    <include file="db/changelog/changes/008-seed-catalog-image-products.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Seeds products for newly added static images: BlackHeels, BlackPumps, BlackPumps2, hat2 -->
+    <include file="db/changelog/changes/010-seed-new-static-images.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Widens product_code from VARCHAR(50) to VARCHAR(100) for folder-prefixed image codes -->
+    <include file="db/changelog/changes/012-alter-product-code-length.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Seeds product rows for ALL static images under static/images/products/ (men, women, kids).
+         Also syncs the product_catalog mapping table. Runs once on first startup; skipped thereafter. -->
+    <include file="db/changelog/changes/011-seed-static-product-image-paths.xml"
+             relativeToChangelogFile="false"/>
+
+    <!-- Renames category women_pumps → women_heels in existing databases.
+         Fresh installs via changesets 007/008/010/011 already use women_heels. -->
+    <include file="db/changelog/changes/013-rename-category-pumps-to-heels.xml"
+             relativeToChangelogFile="false"/>
+
+</databaseChangeLog>

@@ -1,0 +1,17 @@
+{
+  "gender": "women",
+  "clothing": [
+    "tshirt",
+    "shirt",
+    "pant"
+  ],
+  "footwear": [
+    "pumps",
+    "sneakers"
+  ],
+  "accessories": [
+    "watch",
+    "belt",
+    "hat"
+  ]
+}

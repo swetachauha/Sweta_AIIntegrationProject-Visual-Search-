@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    011-seed-static-product-image-paths.xml
+    ═══════════════════════════════════════════════════════════════════════════
+    Seeds product rows for all static images found under
+    src/main/resources/static/images/products/ and syncs the product_catalog
+    mapping table afterwards.
+
+    RUN BEHAVIOUR (Liquibase guarantee):
+      • Liquibase records each changeset in the DATABASECHANGELOG table the
+        moment it succeeds.
+      • On every subsequent application restart Liquibase sees the checksum
+        already recorded and SKIPS this changeset entirely.
+      • On a brand-new system (first pull / fresh DB) it runs exactly once.
+
+    FAILURE BEHAVIOUR:
+      • failOnError="true" (default, but stated explicitly) means any SQL
+        error aborts the changeset and Liquibase throws an exception.
+      • Spring Boot treats a Liquibase exception as a fatal startup failure
+        and exits the application immediately — no half-seeded DB is left
+        in service.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="011-seed-static-product-image-paths"
+               author="fashion-search-team"
+               failOnError="true">
+
+        <comment>
+            Inserts one product row per static image file.
+            Uses ON DUPLICATE KEY UPDATE so the statement is re-runnable
+            without creating duplicates.
+            Finally syncs product_catalog for every newly inserted product.
+        </comment>
+
+        <sqlFile path="db/changelog/changes/011-seed-static-product-image-paths.sql"
+                 relativeToChangelogFile="false"
+                 splitStatements="true"
+                 stripComments="false"
+                 encoding="UTF-8"/>
+
+    </changeSet>
+
+</databaseChangeLog>

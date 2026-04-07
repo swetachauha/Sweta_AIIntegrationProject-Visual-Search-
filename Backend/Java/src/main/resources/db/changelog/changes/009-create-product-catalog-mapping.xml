@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    009-create-product-catalog-mapping.xml
+    ═══════════════════════════════════════════════════════════════════════════
+    Creates the product_catalog mapping table:
+      product_id   → FK to product.id
+      category_id  → FK to category.id
+      brand_id     → FK to brand.id
+
+    This table is a dedicated lookup that decouples product identity from its
+    classification.  It is populated from the existing product rows so no data
+    is lost.
+
+    Author: fashion-search-team
+    Date:   2026-03-17
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 1 — Create product_catalog table
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="009-create-product-catalog-mapping" author="fashion-search-team">
+
+        <createTable tableName="product_catalog"
+                     remarks="Mapping table linking each product to its category and brand">
+
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="product_id" type="BIGINT"
+                    remarks="FK to product.id">
+                <constraints nullable="false" unique="true"
+                             foreignKeyName="fk_pc_product"
+                             references="product(id)"/>
+            </column>
+
+            <column name="category_id" type="BIGINT"
+                    remarks="FK to category.id — the leaf category for this product">
+                <constraints nullable="false"
+                             foreignKeyName="fk_pc_category"
+                             references="category(id)"/>
+            </column>
+
+            <column name="brand_id" type="BIGINT"
+                    remarks="FK to brand.id — nullable when brand is unknown">
+                <constraints foreignKeyName="fk_pc_brand"
+                             references="brand(id)"/>
+            </column>
+
+        </createTable>
+
+        <createIndex tableName="product_catalog" indexName="idx_pc_category">
+            <column name="category_id"/>
+        </createIndex>
+
+        <createIndex tableName="product_catalog" indexName="idx_pc_brand">
+            <column name="brand_id"/>
+        </createIndex>
+
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 2 — Populate product_catalog from existing product rows
+         Copies category_id and brand_id from every existing product so the
+         mapping table is immediately in sync with the product table.
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="009-populate-product-catalog-mapping" author="fashion-search-team">
+
+        <sql>
+            INSERT INTO product_catalog (product_id, category_id, brand_id)
+            SELECT id, category_id, brand_id
+            FROM product;
+        </sql>
+
+    </changeSet>
+
+</databaseChangeLog>

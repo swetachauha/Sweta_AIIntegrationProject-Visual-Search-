@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    004-alter-product-instock-bit.xml — Aligns `product.in_stock` column type with Hibernate expectations.
+
+    Some MySQL installations create `BOOLEAN` columns as `TINYINT(1)`.
+    Hibernate's schema-validation can expect `BIT(1)` for boolean fields, causing validation failures.
+    This changeset forces the column to be `BIT(1)` so Hibernate validation passes.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="004-alter-product-instock-bit" author="fashion-search-team">
+        <comment>Ensure in_stock is stored as BIT(1) to match Hibernate boolean mapping.</comment>
+        <modifyDataType tableName="product" columnName="in_stock" newDataType="BIT(1)"/>
+
+        <!-- Ensure non-null values remain valid -->
+        <update tableName="product">
+            <column name="in_stock" valueBoolean="true"/>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

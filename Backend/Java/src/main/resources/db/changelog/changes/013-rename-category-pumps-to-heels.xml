@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    013-rename-category-pumps-to-heels.xml
+    ═══════════════════════════════════════════════════════════════════════════
+    Renames the women's footwear leaf category from 'women_pumps' to 'women_heels'
+    in existing databases.
+
+    Changesets 007/008/010/011 now use 'women_heels' for fresh installs.
+    This changeset migrates existing databases that were seeded with 'women_pumps'.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="013-rename-category-pumps-to-heels"
+               author="fashion-search-team"
+               failOnError="true">
+
+        <comment>Rename category women_pumps → women_heels (name + display_name).
+        Also updates any product rows whose category_id points to this category
+        (no direct update needed — products reference by FK, not by name).</comment>
+
+        <!-- Update the category name and display name -->
+        <update tableName="category">
+            <column name="name"         value="women_heels"/>
+            <column name="display_name" value="Heels"/>
+            <where>name = 'women_pumps'</where>
+        </update>
+
+    </changeSet>
+
+</databaseChangeLog>

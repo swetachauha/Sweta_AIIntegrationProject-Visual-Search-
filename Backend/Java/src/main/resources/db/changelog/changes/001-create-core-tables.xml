@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    001-create-core-tables.xml — Creates the core MySQL tables for the fashion catalog
+
+    Tables created:
+      1. category    — fashion item types (watch, shoes, shirt, etc.)
+      2. brand        — brand master (Rolex, Nike, Zara, etc.)
+      3. product      — main catalog table with foreign keys to category and brand
+      4. product_embedding_ref — stores reference to ChromaDB vector ID per product
+                                 so Java can cross-reference Python's vector search results
+
+    Author: fashion-search-team
+    Date:   2026-03-13
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- ══════════════════════════════════════════════════════════
+         CHANGESET 1: category table
+         Stores fashion item categories (watch, shoes, shirt, bag, etc.)
+         ══════════════════════════════════════════════════════════ -->
+    <changeSet id="001-create-category-table" author="fashion-search-team">
+        <createTable tableName="category"
+                     remarks="Fashion item categories — used to filter catalog search by item type">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(100)"
+                    remarks="Category name e.g. watch, shoes, shirt, handbag">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="display_name" type="VARCHAR(150)"
+                    remarks="Human-readable label shown in UI e.g. Wrist Watch, Sports Shoes"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════
+         CHANGESET 2: brand table
+         Stores brand information for filtering and display
+         ══════════════════════════════════════════════════════════ -->
+    <changeSet id="001-create-brand-table" author="fashion-search-team">
+        <createTable tableName="brand"
+                     remarks="Fashion brands — used for brand-based filtering in catalog search">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(150)"
+                    remarks="Brand name e.g. Rolex, Nike, Zara, Gucci">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="country_of_origin" type="VARCHAR(100)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════
+         CHANGESET 3: product table
+         Main catalog table — each row is one product in the inventory
+         Python's catalog_client.py sends product IDs here for enrichment
+         ══════════════════════════════════════════════════════════ -->
+    <changeSet id="001-create-product-table" author="fashion-search-team">
+        <createTable tableName="product"
+                     remarks="Main fashion product catalog — queried by Java JPA for catalog enrichment">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <!-- product_code is the public ID Python uses to reference products
+                 Must match the ID stored in ChromaDB during catalog indexing -->
+            <column name="product_code" type="VARCHAR(50)"
+                    remarks="Unique business key used by Python vector search (matches ChromaDB document ID)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+
+            <column name="name" type="VARCHAR(255)"
+                    remarks="Full product name shown in UI">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="description" type="TEXT"
+                    remarks="Long-form product description"/>
+
+            <!-- FK to category table — used for SQL-level category filtering -->
+            <column name="category_id" type="BIGINT"
+                    remarks="Foreign key to category table — enables category-based SQL filtering">
+                <constraints nullable="false"
+                             foreignKeyName="fk_product_category"
+                             references="category(id)"/>
+            </column>
+
+            <!-- FK to brand table — used for brand filter in API 2 -->
+            <column name="brand_id" type="BIGINT"
+                    remarks="Foreign key to brand table — enables brand-based SQL filtering">
+                <constraints foreignKeyName="fk_product_brand"
+                             references="brand(id)"/>
+            </column>
+
+            <column name="price" type="DECIMAL(10,2)"
+                    remarks="Product price — used for min/max price filter in catalog search">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="currency" type="VARCHAR(10)" defaultValue="USD"/>
+
+            <column name="image_url" type="VARCHAR(500)"
+                    remarks="URL of the primary product image displayed in search results"/>
+
+            <column name="in_stock" type="BOOLEAN" defaultValueBoolean="true"
+                    remarks="Whether this product is currently available — filtered before returning results">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="stock_quantity" type="INT" defaultValueNumeric="0"/>
+
+            <column name="color" type="VARCHAR(100)"
+                    remarks="Primary color of the product — useful for future color-based search"/>
+
+            <column name="size_info" type="VARCHAR(255)"
+                    remarks="Available sizes as JSON string e.g. [S, M, L] or [7, 8, 9] for shoes"/>
+
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP
+                ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- Index on product_code — Python sends product codes, this makes lookup fast -->
+        <createIndex tableName="product" indexName="idx_product_code">
+            <column name="product_code"/>
+        </createIndex>
+
+        <!-- Index on category_id — used in JPA query: findByCategoryAndInStock -->
+        <createIndex tableName="product" indexName="idx_product_category">
+            <column name="category_id"/>
+            <column name="in_stock"/>
+        </createIndex>
+
+        <!-- Index on price — used for range queries (min_price / max_price filter) -->
+        <createIndex tableName="product" indexName="idx_product_price">
+            <column name="price"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════
+         CHANGESET 4: product_embedding_ref table
+         Stores the ChromaDB vector ID for each product
+         Allows Java to know which products have been indexed in ChromaDB
+         ══════════════════════════════════════════════════════════ -->
+    <changeSet id="001-create-product-embedding-ref" author="fashion-search-team">
+        <createTable tableName="product_embedding_ref"
+                     remarks="Maps product_id to ChromaDB vector document ID — tracks which products are indexed">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="BIGINT"
+                    remarks="FK to product table">
+                <constraints nullable="false" unique="true"
+                             foreignKeyName="fk_embedding_product"
+                             references="product(id)"/>
+            </column>
+            <!-- chroma_doc_id is the ID used in ChromaDB — must match product_code -->
+            <column name="chroma_doc_id" type="VARCHAR(100)"
+                    remarks="Document ID in ChromaDB — used to verify embedding exists before search"/>
+            <column name="indexed_at" type="TIMESTAMP"
+                    remarks="When this product was last embedded and indexed into ChromaDB"/>
+            <column name="embedding_model" type="VARCHAR(100)"
+                    remarks="CLIP model version used — important if model changes and re-indexing is needed"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

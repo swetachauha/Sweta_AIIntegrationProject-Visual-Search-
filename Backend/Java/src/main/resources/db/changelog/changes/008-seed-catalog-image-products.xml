@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    008-seed-catalog-image-products.xml — Seeds products for the renamed catalog images
+    added to src/main/resources/static/images/products/
+
+    Image → Product mapping (17 new products, PROD-011 to PROD-027):
+
+      BlackMensShirt.jpg            → PROD-011  men_shirt
+      BlueFormalShirt.jpg           → PROD-012  men_shirt
+      MensBlueShirt.jpg             → PROD-013  men_shirt
+      BlueAndPinkShirtSet.jpg       → PROD-014  kids_clothing
+      BlackTshirt.jpg               → PROD-015  men_tshirt
+      BlueTshirt.jpg                → PROD-016  men_tshirt
+      RedTshirt.jpg                 → PROD-017  men_tshirt
+      OrangeWomenTshirt.jpg         → PROD-018  women_tshirt
+      FormalMensOfficePants.jpg     → PROD-019  men_pant
+      FormalMensOfficePantsBlue.jpg → PROD-020  men_pant
+      BrownLeatherBelt.jpg          → PROD-021  men_belt
+      ClassicLeatherBelt.jpg        → PROD-022  men_belt
+      CasualHat.jpg                 → PROD-023  men_hat
+      WhiteSneakers.jpg             → PROD-024  men_sneakers
+      WhiteSneakers2.jpg            → PROD-025  men_sneakers
+      PinkPumps.jpg                 → PROD-026  women_pumps
+      WomenRoseGoldWatch.jpg        → PROD-027  women_watch
+
+    Author: fashion-search-team
+    Date:   2026-03-17
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="008-seed-catalog-image-products" author="fashion-search-team">
+
+        <!-- ── Men / Shirts ───────────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-011"/>
+            <column name="name"           value="Men's Black Formal Shirt"/>
+            <column name="description"    value="Slim-fit black formal shirt in stretch-cotton poplin. Sharp collar and a concealed button placket — ideal for evening wear or smart occasions."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_shirt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="44.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BlackMensShirt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="90"/>
+            <column name="color"          value="Black"/>
+            <column name="size_info"      value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;XXL&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-012"/>
+            <column name="name"           value="Blue Formal Dress Shirt"/>
+            <column name="description"    value="Classic blue dress shirt in a wrinkle-resistant cotton blend. Spread collar and a single-button cuff — a boardroom staple."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_shirt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="39.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BlueFormalShirt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="110"/>
+            <column name="color"          value="Blue"/>
+            <column name="size_info"      value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;XXL&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-013"/>
+            <column name="name"           value="Men's Casual Blue Shirt"/>
+            <column name="description"    value="Relaxed-fit casual shirt in a soft cotton-linen blend. Perfect for weekend outings — pairs easily with chinos or denim."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_shirt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='H&amp;M')"/>
+            <column name="price"          valueNumeric="29.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/MensBlueShirt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="130"/>
+            <column name="color"          value="Sky Blue"/>
+            <column name="size_info"      value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;XXL&quot;]"/>
+        </insert>
+
+        <!-- ── Kids / Clothing ────────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-014"/>
+            <column name="name"           value="Kids Blue and Pink Shirt Set"/>
+            <column name="description"    value="Cheerful coordinated shirt set for kids in blue and pink. Soft cotton fabric with easy-snap buttons — great for everyday wear or casual outings."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='kids_clothing')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='H&amp;M')"/>
+            <column name="price"          valueNumeric="24.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BlueAndPinkShirtSet.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="120"/>
+            <column name="color"          value="Blue/Pink"/>
+            <column name="size_info"      value="[&quot;3-4Y&quot;,&quot;5-6Y&quot;,&quot;7-8Y&quot;,&quot;9-10Y&quot;]"/>
+        </insert>
+
+        <!-- ── Men / T-Shirts ─────────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-015"/>
+            <column name="name"           value="Men's Black Crew-Neck T-Shirt"/>
+            <column name="description"    value="Essential black crew-neck T-shirt in 100% heavyweight cotton. A versatile wardrobe staple that pairs with everything."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_tshirt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='H&amp;M')"/>
+            <column name="price"          valueNumeric="12.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BlackTshirt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="250"/>
+            <column name="color"          value="Black"/>
+            <column name="size_info"      value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;XXL&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-016"/>
+            <column name="name"           value="Men's Blue Crew-Neck T-Shirt"/>
+            <column name="description"    value="Clean crew-neck T-shirt in a vibrant blue. Soft combed-cotton jersey with a regular fit — comfortable from morning to night."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_tshirt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='H&amp;M')"/>
+            <column name="price"          valueNumeric="12.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BlueTshirt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="220"/>
+            <column name="color"          value="Blue"/>
+            <column name="size_info"      value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;XXL&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-017"/>
+            <column name="name"           value="Men's Red Crew-Neck T-Shirt"/>
+            <column name="description"    value="Bold red crew-neck T-shirt in 100% organic cotton. A pop-of-colour essential for any casual wardrobe."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_tshirt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='H&amp;M')"/>
+            <column name="price"          valueNumeric="12.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/RedTshirt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="200"/>
+            <column name="color"          value="Red"/>
+            <column name="size_info"      value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;XXL&quot;]"/>
+        </insert>
+
+        <!-- ── Women / T-Shirts ───────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-018"/>
+            <column name="name"           value="Women's Orange T-Shirt"/>
+            <column name="description"    value="Vibrant orange relaxed-fit T-shirt in soft jersey cotton. A cheerful everyday top that pairs with jeans, shorts, or a skirt."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_tshirt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="14.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/OrangeWomenTshirt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="180"/>
+            <column name="color"          value="Orange"/>
+            <column name="size_info"      value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;]"/>
+        </insert>
+
+        <!-- ── Men / Pants ────────────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-019"/>
+            <column name="name"           value="Men's Formal Office Trousers"/>
+            <column name="description"    value="Tailored straight-leg formal trousers in a stretch-wool blend. Side-adjusters and a flat front give a clean, professional silhouette."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_pant')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="69.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/FormalMensOfficePants.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="75"/>
+            <column name="color"          value="Charcoal Grey"/>
+            <column name="size_info"      value="[&quot;28&quot;,&quot;30&quot;,&quot;32&quot;,&quot;34&quot;,&quot;36&quot;,&quot;38&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-020"/>
+            <column name="name"           value="Men's Blue Formal Office Trousers"/>
+            <column name="description"    value="Classic blue formal trousers in a wrinkle-resistant fabric. Flat front, slim leg, and zip fly — a smart-casual essential for the office."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_pant')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="69.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/FormalMensOfficePantsBlue.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="70"/>
+            <column name="color"          value="Navy Blue"/>
+            <column name="size_info"      value="[&quot;28&quot;,&quot;30&quot;,&quot;32&quot;,&quot;34&quot;,&quot;36&quot;,&quot;38&quot;]"/>
+        </insert>
+
+        <!-- ── Men / Belts ────────────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-021"/>
+            <column name="name"           value="Men's Brown Leather Belt"/>
+            <column name="description"    value="Full-grain brown leather belt with a single-prong silver buckle. Smooth finish and classic stitching — a versatile accessory for any outfit."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_belt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="34.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BrownLeatherBelt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="95"/>
+            <column name="color"          value="Brown"/>
+            <column name="size_info"      value="[&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-022"/>
+            <column name="name"           value="Men's Classic Black Leather Belt"/>
+            <column name="description"    value="Polished black leather belt with a matte gunmetal buckle. Pairs effortlessly with both formal trousers and dark denim."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_belt')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='H&amp;M')"/>
+            <column name="price"          valueNumeric="29.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/ClassicLeatherBelt.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="100"/>
+            <column name="color"          value="Black"/>
+            <column name="size_info"      value="[&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;]"/>
+        </insert>
+
+        <!-- ── Men / Hats ─────────────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-023"/>
+            <column name="name"           value="Men's Casual Cap"/>
+            <column name="description"    value="Unstructured six-panel casual cap in cotton twill. Curved brim and adjustable back strap — a laid-back everyday accessory."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_hat')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Nike')"/>
+            <column name="price"          valueNumeric="27.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/CasualHat.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="85"/>
+            <column name="color"          value="Khaki"/>
+            <column name="size_info"      value="One Size"/>
+        </insert>
+
+        <!-- ── Men / Sneakers ─────────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-024"/>
+            <column name="name"           value="White Low-Top Sneakers"/>
+            <column name="description"    value="Clean white low-top sneakers in premium leather. Minimalist design with a cushioned insole and a rubber outsole — versatile for any casual look."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_sneakers')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Adidas')"/>
+            <column name="price"          valueNumeric="89.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/WhiteSneakers.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="60"/>
+            <column name="color"          value="White"/>
+            <column name="size_info"      value="[&quot;6&quot;,&quot;7&quot;,&quot;8&quot;,&quot;9&quot;,&quot;10&quot;,&quot;11&quot;,&quot;12&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-025"/>
+            <column name="name"           value="White High-Top Sneakers"/>
+            <column name="description"    value="Iconic white high-top sneakers with ankle support and a chunky rubber sole. A streetwear statement piece that never goes out of style."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_sneakers')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Nike')"/>
+            <column name="price"          valueNumeric="109.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/WhiteSneakers2.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="50"/>
+            <column name="color"          value="White"/>
+            <column name="size_info"      value="[&quot;6&quot;,&quot;7&quot;,&quot;8&quot;,&quot;9&quot;,&quot;10&quot;,&quot;11&quot;,&quot;12&quot;]"/>
+        </insert>
+
+        <!-- ── Women / Footwear: Pumps ────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-026"/>
+            <column name="name"           value="Women's Pink Block-Heel Pumps"/>
+            <column name="description"    value="Elegant pink block-heel pumps in soft faux suede. Pointed toe and a stable block heel — the perfect balance of style and comfort for all-day wear."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_pumps')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="79.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/PinkPumps.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="45"/>
+            <column name="color"          value="Pink"/>
+            <column name="size_info"      value="[&quot;36&quot;,&quot;37&quot;,&quot;38&quot;,&quot;39&quot;,&quot;40&quot;,&quot;41&quot;]"/>
+        </insert>
+
+        <!-- ── Women / Accessories: Watch ────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-027"/>
+            <column name="name"           value="Women's Rose Gold Watch"/>
+            <column name="description"    value="Elegant women's watch with a rose gold-tone stainless steel case and a mesh bracelet. Minimalist dial with slim index markers — refined everyday luxury."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_watch')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Casio')"/>
+            <column name="price"          valueNumeric="149.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/WomenRoseGoldWatch.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="35"/>
+            <column name="color"          value="Rose Gold"/>
+            <column name="size_info"      value="One Size"/>
+        </insert>
+
+    </changeSet>
+
+</databaseChangeLog>

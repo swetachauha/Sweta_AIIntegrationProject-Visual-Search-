@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    010-seed-new-static-images.xml — Seeds products for images added to
+    src/main/resources/static/images/products/ that have no DB entry yet.
+
+    New images detected (not covered by changesets 005–008):
+      BlackHeels.jpg    → PROD-028  Black Heels          women_pumps
+      BlackPumps.jpg    → PROD-029  Black Pumps          women_pumps
+      BlackPumps2.jpg   → PROD-030  Black Pumps 2        women_pumps
+      hat2.jpg          → PROD-031  Straw Hat            men_hat
+
+    Also inserts a row into product_catalog for each new product so the
+    mapping table (changeset 009) stays in sync.
+
+    Author: fashion-search-team
+    Date:   2026-03-17
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="010-seed-new-static-images" author="fashion-search-team">
+
+        <!-- ── Women / Pumps ──────────────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-028"/>
+            <column name="name"           value="Black Heels"/>
+            <column name="description"    value="Sleek black stiletto heels in faux leather with a pointed toe and slim high heel. A classic evening staple that elevates any outfit."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_pumps')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="89.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BlackHeels.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="40"/>
+            <column name="color"          value="Black"/>
+            <column name="size_info"      value="[&quot;36&quot;,&quot;37&quot;,&quot;38&quot;,&quot;39&quot;,&quot;40&quot;,&quot;41&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-029"/>
+            <column name="name"           value="Black Pumps"/>
+            <column name="description"    value="Classic black court pumps in smooth leather with a mid-block heel. Versatile enough for the office or a night out."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_pumps')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="79.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BlackPumps.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="50"/>
+            <column name="color"          value="Black"/>
+            <column name="size_info"      value="[&quot;36&quot;,&quot;37&quot;,&quot;38&quot;,&quot;39&quot;,&quot;40&quot;,&quot;41&quot;]"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-030"/>
+            <column name="name"           value="Black Pumps 2"/>
+            <column name="description"    value="Elegant black pumps with a kitten heel and rounded toe. Comfortable for all-day wear while maintaining a polished, feminine silhouette."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='women_pumps')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='H&amp;M')"/>
+            <column name="price"          valueNumeric="59.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/BlackPumps2.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="55"/>
+            <column name="color"          value="Black"/>
+            <column name="size_info"      value="[&quot;36&quot;,&quot;37&quot;,&quot;38&quot;,&quot;39&quot;,&quot;40&quot;,&quot;41&quot;]"/>
+        </insert>
+
+        <!-- ── Men / Accessories: Hat ─────────────────────────────────────── -->
+
+        <insert tableName="product">
+            <column name="product_code"   value="PROD-031"/>
+            <column name="name"           value="Straw Hat"/>
+            <column name="description"    value="Lightweight natural straw hat with a wide brim and a woven band. A warm-weather essential for outdoor occasions."/>
+            <column name="category_id"    valueComputed="(SELECT id FROM (SELECT id, name FROM category) AS c WHERE c.name='men_hat')"/>
+            <column name="brand_id"       valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"          valueNumeric="24.99"/>
+            <column name="currency"       value="USD"/>
+            <column name="image_url"      value="/images/products/hat2.jpg"/>
+            <column name="in_stock"       valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="60"/>
+            <column name="color"          value="Natural"/>
+            <column name="size_info"      value="One Size"/>
+        </insert>
+
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         Populate product_catalog for the new products
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="010-populate-product-catalog-for-new-products" author="fashion-search-team">
+        <sql>
+            INSERT INTO product_catalog (product_id, category_id, brand_id)
+            SELECT id, category_id, brand_id
+            FROM product
+            WHERE product_code IN ('PROD-028','PROD-029','PROD-030','PROD-031');
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

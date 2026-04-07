@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    012-alter-product-code-length.xml
+    ═══════════════════════════════════════════════════════════════════════════
+    Widens product.product_code from VARCHAR(50) to VARCHAR(100).
+
+    Reason: 011-seed-static-product-image-paths.sql generates product_codes
+    from folder-prefixed image filenames (e.g. IMG_KIDS_ACCESSORIES_XXXXX_JPG)
+    which exceed the original 50-character limit.
+
+    Safe change: widening a VARCHAR never truncates existing data.
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="012-alter-product-code-length"
+               author="fashion-search-team"
+               failOnError="true">
+
+        <comment>Widen product_code from VARCHAR(50) to VARCHAR(100) to accommodate
+        folder-prefixed image filenames used as product codes in changeset 011.</comment>
+
+        <modifyDataType tableName="product"
+                        columnName="product_code"
+                        newDataType="VARCHAR(100)"/>
+
+    </changeSet>
+
+</databaseChangeLog>

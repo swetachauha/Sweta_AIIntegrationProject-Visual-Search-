@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    003-add-category-parent-reseed.xml
+    ════════════════════════════════════════════════════════════════════════
+
+    TWO THINGS THIS FILE DOES:
+    ──────────────────────────
+    1. SCHEMA CHANGE — Adds a `parent_id` column to the `category` table.
+       This is what enables a CATEGORY TREE (hierarchical categories) now and in future.
+       parent_id is a self-referencing FK: category.parent_id → category.id
+       A NULL parent_id means "I am a root/top-level category".
+
+    2. DATA CHANGE — Replaces the old flat category seed (from 002) with new categories:
+       Root categories  (parent_id = NULL):  Men | Women | Kids | Clothing | Footwear | Accessories
+       These are the current required seed values.
+
+    ════════════════════════════════════════════════════════════════════════
+    CURRENT CATEGORY TREE (after this changeset):
+    ════════════════════════════════════════════════════════════════════════
+
+       Men          (id=1,  parent=null)  ← audience / gender root
+       Women        (id=2,  parent=null)  ← audience / gender root
+       Kids         (id=3,  parent=null)  ← audience / gender root
+       Clothing     (id=4,  parent=null)  ← item-type root
+       Footwear     (id=5,  parent=null)  ← item-type root
+       Accessories  (id=6,  parent=null)  ← item-type root
+
+    ════════════════════════════════════════════════════════════════════════
+    HOW TO EXTEND THE TREE IN THE FUTURE (read this section!)
+    ════════════════════════════════════════════════════════════════════════
+
+    To add sub-categories later (e.g. "T-Shirts under Clothing", "Watches under Accessories"):
+
+      STEP 1 — Create a new file: db/changelog/changes/004-add-subcategories.xml
+      STEP 2 — Add an <include> for it in db.changelog-master.xml
+      STEP 3 — In that file, write INSERTs with parent_id pointing to the parent:
+
+        <insert tableName="category">
+            <column name="name"         value="tshirts"/>
+            <column name="display_name" value="T-Shirts"/>
+            <column name="level"        value="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM category WHERE name='clothing')"/>
+        </insert>
+
+        <insert tableName="category">
+            <column name="name"         value="watches"/>
+            <column name="display_name" value="Watches"/>
+            <column name="level"        value="2"/>
+            <column name="parent_id"    valueComputed="(SELECT id FROM category WHERE name='accessories')"/>
+        </insert>
+
+    The resulting tree would look like:
+       Men (1)
+       Women (2)
+       Kids (3)
+       Clothing (4)
+         └── T-Shirts (parent_id=4)
+         └── Jeans    (parent_id=4)
+         └── Jackets  (parent_id=4)
+       Footwear (5)
+         └── Sneakers (parent_id=5)
+         └── Boots    (parent_id=5)
+         └── Sandals  (parent_id=5)
+       Accessories (6)
+         └── Watches  (parent_id=6)
+         └── Belts    (parent_id=6)
+         └── Bags     (parent_id=6)
+         └── Sunglasses (parent_id=6)
+
+    DEEP TREE (3+ levels) — works the same way:
+       Accessories (6)
+         └── Watches (parent_id=6)
+               └── Smartwatches  (parent_id = watches.id)
+               └── Luxury Watches (parent_id = watches.id)
+
+    PRODUCTS pointing to the LEAF node is the best practice:
+       A product "Rolex Submariner" should have category_id = watches (not accessories)
+       Java can then walk the tree upward to find it under Accessories when browsing.
+
+    ════════════════════════════════════════════════════════════════════════
+    Author: fashion-search-team
+    Date:   2026-03-13
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 1 — Add parent_id column to category table
+         This enables the category tree. parent_id is nullable (null = root category).
+         Also adds a `level` column (0=root, 1=sub, 2=sub-sub) for easy tree queries.
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="003-add-category-parent-id" author="fashion-search-team">
+
+        <!-- parent_id: self-referencing FK to the same table
+             NULL means this category is a root (top-level) node -->
+        <addColumn tableName="category">
+            <column name="parent_id" type="BIGINT"
+                    remarks="Self-referencing FK — points to parent category. NULL = root category.">
+                <constraints nullable="true"
+                             foreignKeyName="fk_category_parent"
+                             references="category(id)"/>
+            </column>
+        </addColumn>
+
+        <!-- level: depth in the tree — makes "find all roots" and "find all children" fast
+             0 = root (Men, Women, Kids, Clothing, Footwear, Accessories)
+             1 = first sub-level (T-Shirts, Watches, Sneakers)
+             2 = second sub-level (Luxury Watches, Running Shoes) -->
+        <addColumn tableName="category">
+            <column name="level" type="INT" defaultValueNumeric="0"
+                    remarks="Depth in category tree. 0=root, 1=sub-category, 2=sub-sub-category etc.">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <!-- sort_order: controls display order in UI navigation menus
+             Men=1, Women=2, Kids=3, Clothing=4, Footwear=5, Accessories=6 -->
+        <addColumn tableName="category">
+            <column name="sort_order" type="INT" defaultValueNumeric="0"
+                    remarks="Display order within same parent — used to sort nav menu items in UI"/>
+        </addColumn>
+
+        <!-- Index on parent_id — critical for "find all children of Accessories" queries -->
+        <createIndex tableName="category" indexName="idx_category_parent">
+            <column name="parent_id"/>
+        </createIndex>
+
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 2 — Remove old seed data from 002-seed-categories.xml
+         The old categories (watch, shoes, shirt, handbag...) are replaced
+         by the new business categories (Men, Women, Kids, Clothing, Footwear, Accessories).
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="003-remove-old-categories" author="fashion-search-team">
+        <!-- Delete old brand seed data first (no dependency on category) -->
+        <delete tableName="brand"/>
+
+        <!-- Delete old category seed data
+             NOTE: If products exist referencing these categories, this will fail with FK error.
+             In that case, delete/update products first, or run this before any product data exists.
+             For a fresh dev environment this is safe. -->
+        <delete tableName="category"/>
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 3 — Seed new root categories
+         Men, Women, Kids  → Audience/gender groupings (parent_id = null, level = 0)
+         Clothing, Footwear, Accessories → Item-type groupings (parent_id = null, level = 0)
+
+         WHY ALL AT LEVEL 0 (roots)?
+         Because in the current design, a product belongs to BOTH a gender group
+         and an item-type group. For example: "Women's Watch" belongs to both
+         Women (audience) and Accessories (type).
+         Products carry a primary category_id. The UI can filter by either dimension.
+         Future: a junction table or additional FK on product for gender can link both.
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="003-seed-root-categories" author="fashion-search-team">
+
+        <!-- ── Audience / Gender categories ───────────────────────────────── -->
+
+        <insert tableName="category">
+            <column name="name"         value="men"/>
+            <column name="display_name" value="Men"/>
+            <column name="level"        valueNumeric="0"/>
+            <column name="sort_order"   valueNumeric="1"/>
+            <!-- parent_id intentionally omitted → NULL = root -->
+        </insert>
+
+        <insert tableName="category">
+            <column name="name"         value="women"/>
+            <column name="display_name" value="Women"/>
+            <column name="level"        valueNumeric="0"/>
+            <column name="sort_order"   valueNumeric="2"/>
+        </insert>
+
+        <insert tableName="category">
+            <column name="name"         value="kids"/>
+            <column name="display_name" value="Kids"/>
+            <column name="level"        valueNumeric="0"/>
+            <column name="sort_order"   valueNumeric="3"/>
+        </insert>
+
+        <!-- ── Item-type categories ───────────────────────────────────────── -->
+        <!-- These are the types fashion-clip and Claude Vision detect from images.
+             "Clothing", "Footwear", "Accessories" are the parent buckets.
+             Sub-categories (T-Shirts, Watches etc.) are added in future changesets. -->
+
+        <insert tableName="category">
+            <column name="name"         value="clothing"/>
+            <column name="display_name" value="Clothing"/>
+            <column name="level"        valueNumeric="0"/>
+            <column name="sort_order"   valueNumeric="4"/>
+        </insert>
+
+        <insert tableName="category">
+            <column name="name"         value="footwear"/>
+            <column name="display_name" value="Footwear"/>
+            <column name="level"        valueNumeric="0"/>
+            <column name="sort_order"   valueNumeric="5"/>
+        </insert>
+
+        <insert tableName="category">
+            <column name="name"         value="accessories"/>
+            <column name="display_name" value="Accessories"/>
+            <column name="level"        valueNumeric="0"/>
+            <column name="sort_order"   valueNumeric="6"/>
+        </insert>
+
+    </changeSet>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 4 — Re-seed brands (deleted in changeset 2, restored here)
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="003-reseed-brands" author="fashion-search-team">
+        <insert tableName="brand">
+            <column name="name" value="Rolex"/>
+            <column name="country_of_origin" value="Switzerland"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Nike"/>
+            <column name="country_of_origin" value="USA"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Zara"/>
+            <column name="country_of_origin" value="Spain"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Gucci"/>
+            <column name="country_of_origin" value="Italy"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="H&amp;M"/>
+            <column name="country_of_origin" value="Sweden"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Casio"/>
+            <column name="country_of_origin" value="Japan"/>
+        </insert>
+        <insert tableName="brand">
+            <column name="name" value="Adidas"/>
+            <column name="country_of_origin" value="Germany"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,86 @@
+services:
+
+  # ── MySQL ──────────────────────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: "fashion-mysql"
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "Mar@2026"
+      MYSQL_DATABASE: "fashion_catalog"
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ── Java Spring Boot (Catalog Service) ────────────────────────────────────
+  java-backend:
+    build:
+      context: ./Backend/Java
+      dockerfile: Dockerfile
+    container_name: "fashion-java"
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fashion_catalog?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "Mar@2026"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/catalog/all"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # ── Python FastAPI (Vision + Search Service) ──────────────────────────────
+  python-backend:
+    build:
+      context: ./Backend/Python
+      dockerfile: Dockerfile
+    container_name: "fashion-python"
+    restart: always
+    depends_on:
+      - java-backend
+    environment:
+      JAVA_CATALOG_SERVICE_URL: http://java-backend:8080
+      CHROMA_PERSIST_DIRECTORY: /app/chroma_store
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    volumes:
+      - chroma_data:/app/chroma_store
+      - huggingface_cache:/root/.cache/huggingface
+      - models_data:/app/models
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=2)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # ── Angular Frontend ───────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./Frontend/retail
+      dockerfile: Dockerfile
+    container_name: "fashion-frontend"
+    restart: always
+    depends_on:
+      - java-backend
+    ports:
+      - "4200:80"
+
+volumes:
+  mysql_data:
+  chroma_data:
+  huggingface_cache:
+  models_data:

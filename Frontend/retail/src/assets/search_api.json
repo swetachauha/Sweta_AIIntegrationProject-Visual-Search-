@@ -1,0 +1,41 @@
+{
+  "searched_item": "pumps",
+  "matches": [
+    {
+      "product_id": "PROD-026",
+      "name": "Women's Pink Block-Heel Pumps",
+      "similarity_score": 0.7365,
+      "image_url": "/assets/images.jpg",
+      "price": 79.99,
+      "brand": "Zara",
+      "in_stock": false
+    },
+    {
+      "product_id": "PROD-029",
+      "name": "Black Pumps",
+      "similarity_score": 0.7639,
+      "image_url": "/assets/images.jpg",
+      "price": 79.99,
+      "brand": "Zara",
+      "in_stock": true
+    },
+    {
+      "product_id": "PROD-028",
+      "name": "Black Heels",
+      "similarity_score": 0.8929,
+      "image_url": "/assets/images.jpg",
+      "price": 89.99,
+      "brand": "Zara",
+      "in_stock": true
+    },
+    {
+      "product_id": "PROD-030",
+      "name": "Black Pumps 2",
+      "similarity_score": 0.6162,
+      "image_url": "/assets/images.jpg",
+      "price": 59.99,
+      "brand": "H&M",
+      "in_stock": true
+    }
+  ]
+}

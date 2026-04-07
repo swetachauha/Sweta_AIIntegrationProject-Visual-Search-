@@ -1,0 +1,50 @@
+# ── Java build output ─────────────────────────────────────────────────────────
+Backend/Java/target/
+
+# ── Python ML models (large binary files — not suitable for git) ──────────────
+Backend/Python/models/
+
+# ── Python cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ── Python virtual environments ───────────────────────────────────────────────
+venv/
+.venv/
+env/
+
+# ── ChromaDB local vector store ───────────────────────────────────────────────
+Backend/Python/chroma_store/
+
+# ── Local catalog image store (generated during indexing) ────────────────────
+Backend/Python/data/catalog_images/**/*.jpg
+Backend/Python/data/catalog_images/**/*.jpeg
+Backend/Python/data/catalog_images/**/*.png
+Backend/Python/data/catalog_images/**/*.avif
+Backend/Python/data/catalog_images/**/*.webp
+Backend/Python/data/catalog_images/**/*.gif
+Backend/Python/data/catalog_images/**/*.bmp
+
+# Allow .gitkeep files so folder structure is tracked
+!Backend/Python/data/catalog_images/**/.gitkeep
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+
+# ── Environment / secrets ─────────────────────────────────────────────────────
+.env
+*.env
+
+# ── Static product images (ignore by file type; zip files are allowed) ────────
+Backend/Java/src/main/resources/static/images/**/*.jpg
+Backend/Java/src/main/resources/static/images/**/*.jpeg
+Backend/Java/src/main/resources/static/images/**/*.png
+Backend/Java/src/main/resources/static/images/**/*.webp
+Backend/Java/src/main/resources/static/images/**/*.avif
+Backend/Java/src/main/resources/static/images/**/*.gif
+Backend/Java/src/main/resources/static/images/**/*.bmp

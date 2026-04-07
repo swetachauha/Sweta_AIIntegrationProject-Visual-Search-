@@ -1,0 +1,88 @@
+<div class="s005">
+  <form>
+    <fieldset>
+      <legend>WHAT ARE YOU LOOKING FOR?</legend>
+      <div class="inner-form">
+
+        <a class="back-link" (click)="goBack()">
+          <i class="fa fa-arrow-left"></i> Back to results
+        </a>
+
+        <div class="detail-card">
+
+          <!-- Image -->
+          <div class="detail-img-pane">
+            <img [src]="product.image" [alt]="product.name" />
+            <span class="badge-new" *ngIf="product.isNew">New</span>
+            <button class="btn-wishlist" type="button" (click)="toggleWishlist()">
+              <i [class]="isWishlisted ? 'fa fa-heart' : 'fa fa-heart-o'"></i>
+            </button>
+          </div>
+
+          <!-- Info -->
+          <div class="detail-info-pane">
+            <div class="detail-info-top">
+
+              <p class="detail-category">{{ product.category }}</p>
+              <h1 class="detail-title">{{ product.name }}</h1>
+              <p class="detail-subtitle">{{ product.subtitle }}</p>
+
+              <div class="detail-rating">
+                <span class="stars">
+                  <span *ngFor="let star of getStars(product.rating)">{{ star }}</span>
+                </span>
+                <span class="rating-count">({{ product.reviewCount }} reviews)</span>
+              </div>
+
+              <div class="detail-divider"></div>
+
+              <div class="detail-price-row">
+                <span class="detail-price">{{ product.price | currency }}</span>
+                <span class="detail-price-original">{{ product.originalPrice }}</span>
+                <span class="detail-discount-badge">{{ product.discount }}</span>
+              </div>
+              <p class="detail-category">Brand: {{ product.brand }}</p>
+              <p class="stock-indicator" *ngIf="product.inStock">In Stock — Ready to ship</p>
+
+              <p class="detail-section-label">Size</p>
+              <div class="size-options">
+                <button
+                  *ngFor="let size of sizes"
+                  class="size-btn"
+                  [class.active]="selectedSize === size"
+                  type="button"
+                  (click)="selectSize(size)">
+                  {{ size }}
+                </button>
+              </div>
+
+              <p class="detail-section-label">Color</p>
+              <div class="color-options">
+                <span
+                  *ngFor="let color of colors"
+                  class="color-dot"
+                  [class.active]="selectedColor === color.name"
+                  [style.background]="color.hex"
+                  [title]="color.name"
+                  (click)="selectColor(color.name)">
+                </span>
+              </div>
+
+            </div>
+
+            <div class="detail-cta">
+              <button class="btn-cart" type="button">
+                <i class="fa fa-shopping-bag"></i> Add to Cart
+              </button>
+              <button class="btn-buy" type="button">
+                <i class="fa fa-bolt"></i> Buy Now
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </fieldset>
+  </form>
+</div>

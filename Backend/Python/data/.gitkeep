@@ -1,0 +1,21 @@
+# This folder holds your catalog training images for finetune_clip.py
+#
+# Expected structure:
+#   data/
+#   ├── catalog_images/
+#   │   ├── watch/
+#   │   │   ├── product001.jpg
+#   │   │   ├── product002.jpg
+#   │   │   └── ...
+#   │   ├── shoes/
+#   │   │   └── ...
+#   │   ├── shirt/
+#   │   │   └── ...
+#   │   └── (one folder per category — names must match MySQL category names)
+#   │
+#   └── catalog.csv  (optional — richer training data)
+#       Columns: image_path, description, category
+#       Example row: data/catalog_images/watch/001.jpg,"Rolex Submariner steel",watch
+#
+# Minimum recommended: 500 images per category for fine-tuning to be effective
+# More images = better model = more accurate search results

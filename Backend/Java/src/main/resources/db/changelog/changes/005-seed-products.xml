@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    005-seed-products.xml — Seeds sample product data for the fashion catalog
+
+    Products span all root categories (clothing, footwear, accessories)
+    and use brand IDs seeded in 003-add-category-parent-reseed.xml.
+
+    category_id is resolved at runtime using a subquery on category.name.
+    brand_id    is resolved at runtime using a subquery on brand.name.
+
+    Author: fashion-search-team
+    Date:   2026-03-16
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         CHANGESET 1 — Seed sample products
+         Each product references category and brand via subquery so IDs don't
+         need to be hard-coded (safe across environments with different auto-increment offsets).
+         ══════════════════════════════════════════════════════════════════════ -->
+    <changeSet id="005-seed-products" author="fashion-search-team">
+
+        <!-- ── Accessories ─────────────────────────────────────────────── -->
+
+        <!-- Rolex Submariner Watch -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-001"/>
+            <column name="name"          value="Rolex Submariner Date"/>
+            <column name="description"   value="Iconic Swiss luxury diver's watch with a black ceramic bezel and Oystersteel bracelet. Water-resistant to 300 metres."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='accessories')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Rolex')"/>
+            <column name="price"         valueNumeric="12500.00"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/rolex-submariner.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="5"/>
+            <column name="color"         value="Black"/>
+            <column name="size_info"     value="40mm"/>
+        </insert>
+
+        <!-- Casio G-Shock Watch -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-002"/>
+            <column name="name"          value="Casio G-Shock GA-2100"/>
+            <column name="description"   value="Slim carbon core guard structure analog-digital watch. Shock resistant, 200m water resistant, Multi-Band 6 atomic timekeeping."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='accessories')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Casio')"/>
+            <column name="price"         valueNumeric="99.00"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/casio-gshock-ga2100.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="80"/>
+            <column name="color"         value="Black"/>
+            <column name="size_info"     value="45mm"/>
+        </insert>
+
+        <!-- Gucci GG Marmont Handbag -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-003"/>
+            <column name="name"          value="Gucci GG Marmont Small Shoulder Bag"/>
+            <column name="description"   value="Small GG Marmont shoulder bag in matelassé chevron leather with a Double G hardware closure and an adjustable chain strap."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='accessories')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Gucci')"/>
+            <column name="price"         valueNumeric="1350.00"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/gucci-gg-marmont-bag.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="12"/>
+            <column name="color"         value="Pink"/>
+            <column name="size_info"     value="Small"/>
+        </insert>
+
+        <!-- ── Footwear ─────────────────────────────────────────────────── -->
+
+        <!-- Nike Air Max 270 -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-004"/>
+            <column name="name"          value="Nike Air Max 270"/>
+            <column name="description"   value="Nike's first lifestyle Air Max shoe features a large heel Air unit for all-day comfort. Engineered mesh upper keeps feet cool."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='footwear')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Nike')"/>
+            <column name="price"         valueNumeric="150.00"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/nike-air-max-270.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="60"/>
+            <column name="color"         value="White/Black"/>
+            <column name="size_info"     value="[&quot;6&quot;,&quot;7&quot;,&quot;8&quot;,&quot;9&quot;,&quot;10&quot;,&quot;11&quot;,&quot;12&quot;]"/>
+        </insert>
+
+        <!-- Adidas Ultraboost 23 -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-005"/>
+            <column name="name"          value="Adidas Ultraboost 23"/>
+            <column name="description"   value="High-performance running shoe with a BOOST midsole for energy return and a Primeknit+ upper that wraps the foot for a glove-like fit."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='footwear')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Adidas')"/>
+            <column name="price"         valueNumeric="190.00"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/adidas-ultraboost-23.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="45"/>
+            <column name="color"         value="Core Black"/>
+            <column name="size_info"     value="[&quot;6&quot;,&quot;7&quot;,&quot;8&quot;,&quot;9&quot;,&quot;10&quot;,&quot;11&quot;]"/>
+        </insert>
+
+        <!-- ── Clothing ──────────────────────────────────────────────────── -->
+
+        <!-- Zara Slim-Fit Oxford Shirt -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-006"/>
+            <column name="name"          value="Zara Slim-Fit Oxford Shirt"/>
+            <column name="description"   value="Classic slim-fit Oxford shirt in 100% cotton. Button-down collar, chest pocket, and adjustable cuffs. Versatile for smart-casual looks."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='clothing')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Zara')"/>
+            <column name="price"         valueNumeric="39.99"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/zara-oxford-shirt.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="120"/>
+            <column name="color"         value="White"/>
+            <column name="size_info"     value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;XXL&quot;]"/>
+        </insert>
+
+        <!-- H&M Basic Crewneck T-Shirt -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-007"/>
+            <column name="name"          value="H&amp;M Basic Crewneck T-Shirt"/>
+            <column name="description"   value="Lightweight cotton jersey T-shirt with a round neck and short sleeves. A wardrobe essential available in multiple colours."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='clothing')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='H&amp;M')"/>
+            <column name="price"         valueNumeric="9.99"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/hm-basic-tshirt.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="300"/>
+            <column name="color"         value="Navy Blue"/>
+            <column name="size_info"     value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;]"/>
+        </insert>
+
+        <!-- Nike Sportswear Tech Fleece Hoodie -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-008"/>
+            <column name="name"          value="Nike Sportswear Tech Fleece Full-Zip Hoodie"/>
+            <column name="description"   value="Innovative Tech Fleece fabric provides lightweight warmth. Full-zip design with a hood and front pockets."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='clothing')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Nike')"/>
+            <column name="price"         valueNumeric="130.00"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/nike-tech-fleece-hoodie.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="55"/>
+            <column name="color"         value="Black"/>
+            <column name="size_info"     value="[&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;XXL&quot;]"/>
+        </insert>
+
+        <!-- Gucci GG Logo Jacket (out of stock example) -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-009"/>
+            <column name="name"          value="Gucci GG Logo Zip-Up Track Jacket"/>
+            <column name="description"   value="Technical jersey track jacket with all-over GG logo print. Stand collar, zip front closure, and side zip pockets."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='clothing')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Gucci')"/>
+            <column name="price"         valueNumeric="980.00"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/gucci-gg-track-jacket.jpg"/>
+            <column name="in_stock"      valueBoolean="false"/>
+            <column name="stock_quantity" valueNumeric="0"/>
+            <column name="color"         value="Beige/Ebony"/>
+            <column name="size_info"     value="[&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;]"/>
+        </insert>
+
+        <!-- Adidas Tiro 23 Training Pants -->
+        <insert tableName="product">
+            <column name="product_code"  value="PROD-010"/>
+            <column name="name"          value="Adidas Tiro 23 Training Pants"/>
+            <column name="description"   value="Regular-fit training pants made with moisture-absorbing AEROREADY fabric. Zip pockets and ankle zips for easy on/off."/>
+            <column name="category_id"   valueComputed="(SELECT id FROM category WHERE name='clothing')"/>
+            <column name="brand_id"      valueComputed="(SELECT id FROM brand WHERE name='Adidas')"/>
+            <column name="price"         valueNumeric="45.00"/>
+            <column name="currency"      value="USD"/>
+            <column name="image_url"     value="https://images.example.com/products/adidas-tiro23-pants.jpg"/>
+            <column name="in_stock"      valueBoolean="true"/>
+            <column name="stock_quantity" valueNumeric="90"/>
+            <column name="color"         value="Black/White"/>
+            <column name="size_info"     value="[&quot;XS&quot;,&quot;S&quot;,&quot;M&quot;,&quot;L&quot;,&quot;XL&quot;,&quot;2XL&quot;]"/>
+        </insert>
+
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,113 @@
+<!-- Full-screen AI Loader Overlay -->
+<div class="ai-loader-overlay" *ngIf="isLoading">
+  <div class="ai-loader-box">
+    <div class="ai-spinner-ring"></div>
+    <div class="ai-pulse-dots">
+      <span></span><span></span><span></span>
+    </div>
+    
+  </div>
+</div>
+
+<div class="s005">
+  <form>
+    <fieldset>
+      <legend>WHAT ARE YOU LOOKING FOR?</legend>
+      <div class="inner-form">
+
+        <!-- Upload Panel -->
+        <div class="upload-panel">
+          <h2><i class="fa fa-camera" style="margin-right:8px"></i>Upload Your Image</h2>
+          <div class="upload-drop-zone">
+            <ng-container *ngIf="!previewUrl">
+              <i class="fa fa-cloud-upload"></i>
+              <span>click to browse from your device<br/>Supports JPG, PNG, WEBP</span>
+            </ng-container>
+            <ng-container *ngIf="previewUrl">
+              <img [src]="previewUrl" alt="Preview" class="upload-preview"/>
+              <span>{{ selectedFile?.name }}</span>
+            </ng-container>
+          </div>
+          <input #fileInput type="file" accept="image/*" style="display: none;" (change)="onFileSelected($event)"/>
+          <div class="btn-row">
+            <button class="btn-action secondary" type="button" (click)="fileInput.click()">
+              <i class="fa fa-folder-open"></i> Browse Files
+            </button>
+            <button class="btn-action" type="button" (click)="onUpload()">
+              <i class="fa fa-upload"></i> Upload Image
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="results-panel" *ngIf="detectedProducts && detectedProducts.gender">
+          <h2><i class="fa fa-magic" style="margin-right:8px"></i>Detection Results</h2>
+
+          <!-- Gender Detection -->
+          <div class="detection-section gender-section" *ngIf="detectedProducts.gender">
+            <div class="detection-label gender-label">
+              <span class="label-icon-wrap gender-icon"><i class="fa fa-venus-mars"></i></span>
+              Gender Detected
+            </div>
+            <div class="gender-value-card">
+              <span class="gender-value-dot"></span>
+              <span class="detection-value">{{ detectedProducts.gender }}</span>
+            </div>
+          </div>
+
+          <!-- All 3 sections in equal columns -->
+          <div class="items-grid-row" style="margin-top:14px">
+
+            <!-- Clothing Items -->
+            <div *ngIf="detectedProducts.clothing && detectedProducts.clothing.length > 0" class="detection-section clothing-section">
+              <div class="detection-label clothing-label">
+                <span class="label-icon-wrap clothing-icon"><i class="fa fa-shopping-bag"></i></span>
+                Clothing Items
+              </div>
+              <ul class="clothing-list">
+                <li *ngFor="let item of detectedProducts.clothing" class="chip-clothing">
+                  <a (click)="goToProductsList(item)" style="cursor:pointer;">
+                    <i class="fa fa-circle item-dot"></i> {{ item }}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Footwear Items -->
+            <div *ngIf="detectedProducts.footwear && detectedProducts.footwear.length > 0" class="detection-section footwear-section">
+              <div class="detection-label footwear-label">
+                <span class="label-icon-wrap footwear-icon"><i class="fa fa-male"></i></span>
+                Footwear Items
+              </div>
+              <ul class="clothing-list">
+                <li *ngFor="let item of detectedProducts.footwear" class="chip-footwear">
+                  <a (click)="goToProductsList(item)" style="cursor:pointer;">
+                    <i class="fa fa-circle item-dot"></i> {{ item }}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Accessories Items -->
+            <div *ngIf="detectedProducts.accessories && detectedProducts.accessories.length > 0" class="detection-section accessories-section">
+              <div class="detection-label accessories-label">
+                <span class="label-icon-wrap accessories-icon"><i class="fa fa-diamond"></i></span>
+                Accessories Items
+              </div>
+              <ul class="clothing-list">
+                <li *ngFor="let item of detectedProducts.accessories" class="chip-accessories">
+                  <a (click)="goToProductsList(item)" style="cursor:pointer;">
+                    <i class="fa fa-circle item-dot"></i> {{ item }}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+          
+        </div>
+
+      </div>
+    </fieldset>
+  </form>
+</div>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    006-update-product-image-urls.xml — Updates product image_url to local static file paths
+
+    Images are served by Spring Boot from src/main/resources/static/images/products/
+    Accessible at: http://localhost:8080/images/products/<filename>.jpg
+
+    To replace a placeholder with a real image:
+      1. Copy the real image to src/main/resources/static/images/products/
+      2. Name it exactly as listed below (e.g. rolex-submariner.jpg)
+      3. Restart the server — no DB change needed
+-->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+
+    <changeSet id="006-update-product-image-urls" author="fashion-search-team">
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/rolex-submariner.jpg"/>
+            <where>product_code = 'PROD-001'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/casio-gshock-ga2100.jpg"/>
+            <where>product_code = 'PROD-002'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/gucci-gg-marmont-bag.jpg"/>
+            <where>product_code = 'PROD-003'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/nike-air-max-270.jpg"/>
+            <where>product_code = 'PROD-004'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/adidas-ultraboost-23.jpg"/>
+            <where>product_code = 'PROD-005'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/zara-oxford-shirt.jpg"/>
+            <where>product_code = 'PROD-006'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/hm-basic-tshirt.jpg"/>
+            <where>product_code = 'PROD-007'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/nike-tech-fleece-hoodie.jpg"/>
+            <where>product_code = 'PROD-008'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/gucci-gg-track-jacket.jpg"/>
+            <where>product_code = 'PROD-009'</where>
+        </update>
+
+        <update tableName="product">
+            <column name="image_url" value="/images/products/adidas-tiro23-pants.jpg"/>
+            <where>product_code = 'PROD-010'</where>
+        </update>
+
+    </changeSet>
+
+</databaseChangeLog>
